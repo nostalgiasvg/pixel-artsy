@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertidor a Pixel Art Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f0e8;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            padding: 40px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2d2d2d;
+            margin-bottom: 8px;
+            font-size: 2em;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6b6b6b;
+            margin-bottom: 30px;
+            font-size: 0.95em;
+            font-weight: 400;
+        }
+
+        .upload-area {
+            border: 2px dashed #d4d4d4;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            background: #fafaf9;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            background: #f5f5f5;
+            border-color: #a3a3a3;
+        }
+
+        .upload-area.dragging {
+            background: #f0f0f0;
+            border-color: #737373;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 12px;
+            opacity: 0.6;
+        }
+
+        .upload-area h3 {
+            color: #2d2d2d;
+            font-weight: 500;
+            font-size: 1.1em;
+            margin-bottom: 8px;
+        }
+
+        .upload-area p {
+            color: #737373;
+            font-size: 0.9em;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .controls {
+            margin: 30px 0;
+            display: none;
+        }
+
+        .controls.active {
+            display: block;
+        }
+
+        .settings-panel {
+            padding: 24px;
+            background: #fafaf9;
+            border-radius: 8px;
+            border: 1px solid #e8e8e8;
+        }
+
+        .control-group {
+            margin-bottom: 20px;
+        }
+
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #2d2d2d;
+            font-weight: 500;
+            font-size: 0.95em;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #e5e5e5;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2d2d2d;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #2d2d2d;
+            cursor: pointer;
+            border: none;
+        }
+
+        .value-display {
+            display: inline-block;
+            margin-left: 8px;
+            color: #2d2d2d;
+            font-weight: 600;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 0;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            cursor: pointer;
+            font-weight: 400;
+        }
+
+        .canvas-container {
+            display: none;
+            margin: 30px 0;
+        }
+
+        .canvas-container.active {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .canvas-wrapper {
+            text-align: center;
+        }
+
+        .canvas-wrapper h3 {
+            margin-bottom: 15px;
+            color: #2d2d2d;
+            font-weight: 500;
+            font-size: 0.95em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        canvas {
+            max-width: 100%;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            background: repeating-conic-gradient(#fafaf9 0% 25%, #f0f0f0 0% 50%) 50% / 20px 20px;
+            border: 1px solid #e8e8e8;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+
+        .buttons {
+            display: none;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 30px;
+        }
+
+        .buttons.active {
+            display: flex;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .btn-download {
+            background: #2d2d2d;
+            color: white;
+        }
+
+        .btn-download:hover {
+            background: #1a1a1a;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-reset {
+            background: #f5f5f5;
+            color: #2d2d2d;
+            border: 1px solid #e5e5e5;
+        }
+
+        .btn-reset:hover {
+            background: #e8e8e8;
+            transform: translateY(-1px);
+        }
+
+        .hint-text {
+            color: #737373;
+            font-size: 0.85em;
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+
+        @media (max-width: 768px) {
+            .canvas-container.active {
+                grid-template-columns: 1fr;
+            }
+
+            h1 {
+                font-size: 1.75em;
+            }
+
+            .container {
+                padding: 24px;
+            }
+
+            .buttons.active {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Convertidor a Pixel Art</h1>
+        <p class="subtitle">Transforma tus imágenes en arte pixelado</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📸</div>
+            <h3>Haz clic o arrastra una imagen aquí</h3>
+            <p>Formatos soportados: JPG, PNG, GIF, WebP</p>
+            <input type="file" id="fileInput" accept="image/*">
+        </div>
+
+        <div class="controls" id="controls">
+            <div class="settings-panel">
+                <div class="control-group">
+                    <label>
+                        Tamaño de Píxel
+                        <span class="value-display" id="pixelValue">16</span>
+                    </label>
+                    <input type="range" id="pixelSize" min="4" max="50" value="16" step="1">
+                    <p class="hint-text">Valores bajos = más detalle · Valores altos = más pixelado</p>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Contraste
+                        <span class="value-display" id="contrastValue">1.0</span>
+                    </label>
+                    <input type="range" id="contrastSlider" min="0.5" max="2" value="1" step="0.1">
+                    <p class="hint-text">Aumentar para mejor definición de formas</p>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Intensidad de Contornos
+                        <span class="value-display" id="outlineValue">0</span>
+                    </label>
+                    <input type="range" id="outlineIntensity" min="0" max="100" value="0" step="10">
+                    <p class="hint-text">0 = Sin efecto · 100 = Contornos muy marcados</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="canvas-container" id="canvasContainer">
+            <div class="canvas-wrapper">
+                <h3>Original</h3>
+                <canvas id="originalCanvas"></canvas>
+            </div>
+            <div class="canvas-wrapper">
+                <h3>Pixel Art</h3>
+                <canvas id="pixelCanvas"></canvas>
+            </div>
+        </div>
+
+        <div class="buttons" id="buttons">
+            <button class="btn-download" id="downloadBtn">Descargar Pixel Art</button>
+            <button class="btn-reset" id="resetBtn">Nueva Imagen</button>
+        </div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const controls = document.getElementById('controls');
+        const canvasContainer = document.getElementById('canvasContainer');
+        const buttons = document.getElementById('buttons');
+        const originalCanvas = document.getElementById('originalCanvas');
+        const pixelCanvas = document.getElementById('pixelCanvas');
+        const pixelSize = document.getElementById('pixelSize');
+        const pixelValue = document.getElementById('pixelValue');
+        const outlineIntensity = document.getElementById('outlineIntensity');
+        const outlineValue = document.getElementById('outlineValue');
+        const contrastSlider = document.getElementById('contrastSlider');
+        const contrastValue = document.getElementById('contrastValue');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        let originalImage = null;
+
+        // Click en el área de upload
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragging');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragging');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragging');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type.startsWith('image/')) {
+                handleImage(file);
+            }
+        });
+
+        // Selección de archivo
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) {
+                handleImage(file);
+            }
+        });
+
+        // Controles
+        pixelSize.addEventListener('input', (e) => {
+            pixelValue.textContent = e.target.value;
+            if (originalImage) convertToPixelArt();
+        });
+
+        contrastSlider.addEventListener('input', (e) => {
+            contrastValue.textContent = parseFloat(e.target.value).toFixed(1);
+            if (originalImage) convertToPixelArt();
+        });
+
+        outlineIntensity.addEventListener('input', (e) => {
+            outlineValue.textContent = e.target.value;
+            if (originalImage) convertToPixelArt();
+        });
+
+        // Botón de descarga
+        downloadBtn.addEventListener('click', () => {
+            const link = document.createElement('a');
+            link.download = 'pixel-art-sprite.png';
+            link.href = pixelCanvas.toDataURL();
+            link.click();
+        });
+
+        // Botón de reset
+        resetBtn.addEventListener('click', () => {
+            originalImage = null;
+            fileInput.value = '';
+            controls.classList.remove('active');
+            canvasContainer.classList.remove('active');
+            buttons.classList.remove('active');
+            uploadArea.style.display = 'block';
+        });
+
+        function handleImage(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    originalImage = img;
+                    displayOriginal();
+                    convertToPixelArt();
+                    uploadArea.style.display = 'none';
+                    controls.classList.add('active');
+                    canvasContainer.classList.add('active');
+                    buttons.classList.add('active');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function displayOriginal() {
+            const ctx = originalCanvas.getContext('2d');
+            const maxWidth = 400;
+            const maxHeight = 400;
+            
+            let width = originalImage.width;
+            let height = originalImage.height;
+            
+            if (width > maxWidth || height > maxHeight) {
+                const ratio = Math.min(maxWidth / width, maxHeight / height);
+                width *= ratio;
+                height *= ratio;
+            }
+            
+            originalCanvas.width = width;
+            originalCanvas.height = height;
+            ctx.drawImage(originalImage, 0, 0, width, height);
+        }
+
+        function convertToPixelArt() {
+            const size = parseInt(pixelSize.value);
+            const ctx = pixelCanvas.getContext('2d');
+            
+            const maxWidth = 400;
+            const maxHeight = 400;
+            let width = originalImage.width;
+            let height = originalImage.height;
+            
+            if (width > maxWidth || height > maxHeight) {
+                const ratio = Math.min(maxWidth / width, maxHeight / height);
+                width *= ratio;
+                height *= ratio;
+            }
+            
+            const smallWidth = Math.floor(width / size);
+            const smallHeight = Math.floor(height / size);
+            
+            // Canvas temporal
+            const tempCanvas = document.createElement('canvas');
+            const tempCtx = tempCanvas.getContext('2d');
+            tempCanvas.width = smallWidth;
+            tempCanvas.height = smallHeight;
+            
+            tempCtx.imageSmoothingEnabled = false;
+            tempCtx.drawImage(originalImage, 0, 0, smallWidth, smallHeight);
+            
+            // Obtener datos de imagen
+            let imageData = tempCtx.getImageData(0, 0, smallWidth, smallHeight);
+            
+            // Aplicar contraste
+            const contrast = parseFloat(contrastSlider.value);
+            imageData = adjustContrast(imageData, contrast);
+            
+            // Reforzar contornos según intensidad
+            const intensity = parseInt(outlineIntensity.value);
+            if (intensity > 0) {
+                imageData = enhanceOutlines(imageData, intensity);
+            }
+            
+            tempCtx.putImageData(imageData, 0, 0);
+            
+            // Escalar al canvas final
+            pixelCanvas.width = width;
+            pixelCanvas.height = height;
+            ctx.imageSmoothingEnabled = false;
+            ctx.drawImage(tempCanvas, 0, 0, smallWidth, smallHeight, 0, 0, width, height);
+        }
+
+        function adjustContrast(imageData, contrast) {
+            const data = imageData.data;
+            const factor = (259 * (contrast * 100 + 255)) / (255 * (259 - contrast * 100));
+            
+            for (let i = 0; i < data.length; i += 4) {
+                data[i] = clamp(factor * (data[i] - 128) + 128);
+                data[i + 1] = clamp(factor * (data[i + 1] - 128) + 128);
+                data[i + 2] = clamp(factor * (data[i + 2] - 128) + 128);
+            }
+            
+            return imageData;
+        }
+
+        function enhanceOutlines(imageData, intensity) {
+            const data = imageData.data;
+            const width = imageData.width;
+            const height = imageData.height;
+            const newData = new Uint8ClampedArray(data);
+            
+            // Normalizar intensidad (0-100 a 0-1)
+            const normalizedIntensity = intensity / 100;
+            
+            // Detectar bordes con operador Sobel simplificado
+            for (let y = 1; y < height - 1; y++) {
+                for (let x = 1; x < width - 1; x++) {
+                    const i = (y * width + x) * 4;
+                    
+                    // Calcular gradiente
+                    let gx = 0, gy = 0;
+                    for (let c = 0; c < 3; c++) {
+                        gx += -data[((y-1)*width + x-1)*4 + c] + data[((y-1)*width + x+1)*4 + c]
+                            + -2*data[(y*width + x-1)*4 + c] + 2*data[(y*width + x+1)*4 + c]
+                            + -data[((y+1)*width + x-1)*4 + c] + data[((y+1)*width + x+1)*4 + c];
+                        
+                        gy += -data[((y-1)*width + x-1)*4 + c] - 2*data[((y-1)*width + x)*4 + c] - data[((y-1)*width + x+1)*4 + c]
+                            + data[((y+1)*width + x-1)*4 + c] + 2*data[((y+1)*width + x)*4 + c] + data[((y+1)*width + x+1)*4 + c];
+                    }
+                    
+                    const gradient = Math.sqrt(gx*gx + gy*gy) / 3;
+                    
+                    // Oscurecer bordes según intensidad
+                    if (gradient > 50) {
+                        // El factor varía según la intensidad: 1 (sin cambio) a 0.3 (muy oscuro)
+                        const factor = 1 - (0.7 * normalizedIntensity);
+                        newData[i] *= factor;
+                        newData[i + 1] *= factor;
+                        newData[i + 2] *= factor;
+                    }
+                }
+            }
+            
+            imageData.data.set(newData);
+            return imageData;
+        }
+
+        function clamp(value) {
+            return Math.max(0, Math.min(255, Math.round(value)));
+        }
+    </script>
+</body>
+</html>
